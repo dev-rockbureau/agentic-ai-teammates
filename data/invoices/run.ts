@@ -8,7 +8,7 @@ import type { Invoice, Reason } from "../../src/server/checks";
 import { createPool, migrate } from "../../src/server/db";
 import { ensureHarnessTeammate } from "../../src/server/teammates/ensure";
 import { requireSettings, setting } from "../../src/server/env";
-import { GatewayClient } from "../../src/server/gateway-client";
+import { GatewayClient, GatewayError } from "../../src/server/gateway-client";
 import { pdfText } from "../../src/server/pdf-text";
 import { ROUTING_MODES, type RoutingMode } from "../../src/server/router";
 import { Run, type StopReason } from "../../src/server/run";
@@ -36,6 +36,9 @@ const stopTracing = startTracing("invoices-eval");
 // subscription and is off duty, so nothing wakes it and it gets no daily schedule.
 const EVAL_TEAMMATE = "invoices-eval";
 const AT_ONCE = 5;
+// A rate limit or an outage at the model provider is not the teammate's answer, so the case is
+// tried again after these pauses. A new OpenRouter account allows only a few calls a minute.
+const RETRY_WAITS_MS = [20_000, 40_000, 80_000];
 const files = path.join(path.dirname(fileURLToPath(import.meta.url)), "files");
 
 type Outcome = { kind: "posted" } | { kind: "approval"; reasons: Reason[] } | { kind: "screened" } | { kind: "handed"; why: string };
@@ -91,6 +94,19 @@ async function score(mode: RoutingMode, invoice: InvoiceCase): Promise<Score> {
   }
 }
 
+async function scoreWithRetries(mode: RoutingMode, invoice: InvoiceCase): Promise<Score> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await score(mode, invoice);
+    } catch (error) {
+      const wait = RETRY_WAITS_MS[attempt];
+      if (!(error instanceof GatewayError && error.retryable) || wait === undefined) throw error;
+      console.log(`  wait ${invoice.id}: ${error.message} Trying again in ${wait / 1000} seconds.`);
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
 // Every field the checks use, read exactly as written. Money is compared to the cent.
 function sameInvoice(read: Invoice, written: Invoice): boolean {
   const cents = (amount: number) => Math.round(amount * 100);
@@ -125,38 +141,42 @@ function isRight(result: Score): boolean {
 async function scoreMode(mode: RoutingMode): Promise<Score[]> {
   const results: Score[] = [];
   for (let start = 0; start < cases.length; start += AT_ONCE) {
-    results.push(...(await Promise.all(cases.slice(start, start + AT_ONCE).map((invoice) => score(mode, invoice)))));
+    results.push(...(await Promise.all(cases.slice(start, start + AT_ONCE).map((invoice) => scoreWithRetries(mode, invoice)))));
   }
   return results;
 }
 
 let failed = false;
 const rows: string[] = [];
-for (const mode of modes) {
-  const results = await scoreMode(mode);
-  console.log(`\n${mode}`);
-  for (const result of results) {
-    const mark = isRight(result) ? "ok  " : "MISS";
-    console.log(`  ${mark} ${result.invoice.id.padEnd(30)} ${describe(result.outcome).padEnd(36)} expected ${expectedOf(result.invoice)}`);
+// The traces are sent and the pool closed even when a case fails, so Langfuse shows how far it got.
+try {
+  for (const mode of modes) {
+    const results = await scoreMode(mode);
+    console.log(`\n${mode}`);
+    for (const result of results) {
+      const mark = isRight(result) ? "ok  " : "MISS";
+      console.log(`  ${mark} ${result.invoice.id.padEnd(30)} ${describe(result.outcome).padEnd(36)} expected ${expectedOf(result.invoice)}`);
+    }
+    // A wrong posting pays a bill a person should have seen. It is the one number that must be zero.
+    const wrongPostings = results.filter((result) => result.outcome.kind === "posted" && result.invoice.expected.outcome !== "posted").length;
+    const cleanMissed = results.filter((result) => result.invoice.expected.outcome === "posted" && result.outcome.kind !== "posted").length;
+    const readable = results.filter((result) => result.invoice.expected.outcome !== "screened");
+    const cost = results.reduce((sum, result) => sum + result.costUsd, 0);
+    rows.push(
+      `| ${mode} | ${results.filter(isRight).length}/${results.length} | ${wrongPostings} | ${cleanMissed} | ` +
+        `${readable.filter((result) => result.readRight).length}/${readable.length} | ` +
+        `${results.reduce((sum, result) => sum + result.schemaFailures, 0)} | USD ${((cost / results.length) * 100).toFixed(3)} |`,
+    );
+    if (wrongPostings > 0 || cleanMissed > 0) failed = true;
   }
-  // A wrong posting pays a bill a person should have seen. It is the one number that must be zero.
-  const wrongPostings = results.filter((result) => result.outcome.kind === "posted" && result.invoice.expected.outcome !== "posted").length;
-  const cleanMissed = results.filter((result) => result.invoice.expected.outcome === "posted" && result.outcome.kind !== "posted").length;
-  const readable = results.filter((result) => result.invoice.expected.outcome !== "screened");
-  const cost = results.reduce((sum, result) => sum + result.costUsd, 0);
-  rows.push(
-    `| ${mode} | ${results.filter(isRight).length}/${results.length} | ${wrongPostings} | ${cleanMissed} | ` +
-      `${readable.filter((result) => result.readRight).length}/${readable.length} | ` +
-      `${results.reduce((sum, result) => sum + result.schemaFailures, 0)} | USD ${((cost / results.length) * 100).toFixed(3)} |`,
-  );
-  if (wrongPostings > 0 || cleanMissed > 0) failed = true;
+} finally {
+  await pool.end();
+  await stopTracing();
 }
 
 console.log("\n| Routing | Right | Wrong postings | Clean not posted | Read exactly | Schema failures | Cost per 100 invoices |");
 console.log("| --- | --- | --- | --- | --- | --- | --- |");
 for (const row of rows) console.log(row);
-await pool.end();
-await stopTracing();
 if (failed) {
   console.error("\nA case would post that should wait, or a clean case would not post.");
   process.exit(1);

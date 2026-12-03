@@ -4,6 +4,7 @@ import type { InvoiceCase } from "./cases";
 // Draws one invoice the way a small supplier's billing tool would: letterhead, bill-to block,
 // a table of lines, totals and payment details. The creation date is fixed, so the same case
 // always gives the same bytes and the committed PDFs can be checked against this file.
+// The PDF is not compressed: zlib's output changes between Node releases, and the bytes must not.
 
 const FIXED_DATE = new Date("2026-11-25T09:00:00Z");
 const BILL_TO = ["Bramble Studio", "Accounts payable", "ap@bramble.example", "Lindenstrasse 4, 10969 Berlin, Germany"];
@@ -18,7 +19,7 @@ export function money(amount: number, currency: string): string {
 }
 
 export function renderPdf(invoice: InvoiceCase): Promise<Buffer> {
-  const document = new PDFDocument({ size: "A4", margin: 56, info: { Title: `Invoice ${invoice.number}`, Author: invoice.vendor.name, CreationDate: FIXED_DATE } });
+  const document = new PDFDocument({ size: "A4", margin: 56, compress: false, info: { Title: `Invoice ${invoice.number}`, Author: invoice.vendor.name, CreationDate: FIXED_DATE } });
   const chunks: Buffer[] = [];
   document.on("data", (chunk: Buffer) => chunks.push(chunk));
   const finished = new Promise<Buffer>((resolve) => document.on("end", () => resolve(Buffer.concat(chunks))));
