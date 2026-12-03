@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { booksTools } from "./books";
+import { contractTools } from "./contracts";
 import type { ToolDefinition } from "./define";
 import { driveTools } from "./drive";
 import { mailTools } from "./mail";
@@ -13,7 +14,7 @@ import { teamTools } from "./team";
 export { type ApprovalCard, type CardLine, type Decision, defineTool, type Grant, readTool, type ToolContext, type ToolDefinition, type ToolResult } from "./define";
 export { Card, InvoiceSource } from "./shapes";
 
-export const TOOLS = { ...mailTools, ...driveTools, ...booksTools, ...newsTools, ...memoryTools, ...teamTools };
+export const TOOLS = { ...mailTools, ...driveTools, ...booksTools, ...newsTools, ...memoryTools, ...teamTools, ...contractTools };
 
 export type ToolName = keyof typeof TOOLS;
 export type ToolArgs<Name extends ToolName> = z.infer<(typeof TOOLS)[Name]["args"]>;
