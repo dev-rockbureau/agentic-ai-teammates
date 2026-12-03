@@ -3,9 +3,10 @@ import type { ToolName } from "../tools";
 import { invoice } from "./invoice/teammate";
 import { news } from "./news/teammate";
 import { payments } from "./payments/teammate";
+import { contracts } from "./contracts/teammate";
 
 // The registry: the only list of teammates. A new teammate is one folder and one line here.
-export const TEAMMATES: TeammateDefinition[] = [invoice, news, payments];
+export const TEAMMATES: TeammateDefinition[] = [invoice, news, payments, contracts];
 
 export function teammateKind(kind: string): TeammateDefinition | undefined {
   return TEAMMATES.find((teammate) => teammate.kind === kind);

@@ -47,7 +47,7 @@ export function stableUuid(text: string): string {
 // words in them. They go out even when the teammate is quiet: quiet holds back what reaches the
 // outside world, and these never leave the company.
 
-async function toDeciders(ctx: ToolContext, mail: { key: string; subject: string; text: string } | null): Promise<ToolResult> {
+export async function toDeciders(ctx: ToolContext, mail: { key: string; subject: string; text: string } | null): Promise<ToolResult> {
   const { scope } = ctx;
   const company = COMPANIES[scope.company];
   if (!company) throw new HttpError(404, "There is no such company.");

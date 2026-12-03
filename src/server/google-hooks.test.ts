@@ -86,6 +86,9 @@ test("a Drive notice is stored only for the channel and token Mission Control ho
   assert.equal((await notice("chan-1", "res-2", "right-token")).status, 401);
   assert.equal((await notice("chan-1", "res-1", "right-token", "sync")).status, 200);
   assert.equal((await notice("chan-1", "res-1", "right-token")).status, 202);
-  const { rows } = await pool.query("SELECT source, source_id FROM inbox_events");
+  // One event for each teammate that listens to the drive, and every one is this notice.
+  const { rows } = await pool.query("SELECT DISTINCT source, source_id FROM inbox_events");
   assert.deepEqual(rows, [{ source: "gdrive", source_id: "chan-1/res-1:7" }]);
+  const { rows: teammates } = await pool.query("SELECT teammate FROM inbox_events ORDER BY teammate");
+  assert.deepEqual(teammates.map((row) => row.teammate), ["contracts", "invoices"]);
 });
