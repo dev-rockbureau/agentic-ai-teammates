@@ -55,6 +55,8 @@ sequenceDiagram
   participant Graph as pay run graph
   participant Gateway
   participant Admin
+  participant Web as web process
+  participant FGA as OpenFGA
   participant Books as QuirkBooks
   Graph->>Gateway: books.due_bills
   Gateway-->>Graph: three bills
@@ -64,7 +66,11 @@ sequenceDiagram
     Gateway-->>Graph: denied, the bills add up to another total
   else every bill checks out
     Gateway-->>Graph: waits for a person
-    Admin->>Gateway: approve, within the admin's limit
+    Admin->>Web: approve the card
+    Web->>FGA: may the admin decide 2,088.00?
+    FGA-->>Web: yes, within the limit
+    Web-->>Graph: the decision resumes the run
+    Graph->>Gateway: books.pay_bill, approved
     Gateway->>Books: pay each bill, one key per bill
     Books-->>Gateway: paid
   end

@@ -76,7 +76,7 @@ npm run invoices:run
 
 Expect: the run ends with no failure.
 
-The run sends every case and waits for each one to finish. Then it compares each result with what `data/invoices/cases.ts` expects.
+The run screens and reads every case with the teammate's own prompts. Then it runs the checks against QuirkBooks's starting books and compares each result with what `data/invoices/cases.ts` expects. Nothing is posted, so you can run it as often as you like.
 
 Two numbers matter. Wrong postings must be zero. Every clean invoice must post with no click.
 `docs/coverage.md` maps each case to the promise it proves.

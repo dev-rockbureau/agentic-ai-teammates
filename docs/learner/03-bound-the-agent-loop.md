@@ -78,9 +78,9 @@ Send an invoice that fails a check, so the teammate has to look around:
 npm run invoices:send -- 05-lumen-maths-error
 ```
 
-Expect: the card reaches Needs approval on the board.
+Expect: the card reaches Needs you on the board.
 
-Open the card when it reaches Needs approval.
+Open the card when it reaches Needs you.
 The drawer shows each step. It shows the tools the run read, and how the run ended.
 
 ![The run drawer](../images/mc-run.png)

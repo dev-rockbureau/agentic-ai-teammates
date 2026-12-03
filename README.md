@@ -60,11 +60,16 @@ Every lesson runs on `main` with the stack up. You read the files and run the re
 ## Start
 
 You need Node `>=22.18.0`, Docker and an [OpenRouter key](https://openrouter.ai/settings/keys).
+`.node-version` names 24.22.3, the version that CI and the image use.
 
 ```bash
 npm install
+npm --prefix news ci
+npm run build
 npm run setup
 ```
+
+`npm run build` builds the pages that the apps and Mission Control serve.
 
 `npm run setup` writes new secrets into `.env` and starts the services.
 It creates one company (`Bramble Studio`) and three people:
