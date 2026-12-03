@@ -122,3 +122,40 @@ The terms went into a `contracts` table, not into memory. Chat reads them throug
 ### 5. When does a write need a person, not a check?
 
 `contracts.record` and `contracts.warn` run without anyone approving them. Wrong terms are the real risk, and the quote check guards against them. The payments teammate asks a person instead. What decides between a check in code and a person's approval? Should the answer change once the eval shows a good record?
+
+## Three more teammates
+
+The same six questions plan a teammate in any field. Each one below has the same shape as this one. The model reads and drafts. Plain code checks. A person says yes to the risky writes.
+
+### A dental clinic fills cancelled slots
+
+| Question from the skill | Answer |
+| --- | --- |
+| What wakes it? | A cancelled visit. A sweep at seven each morning. |
+| What does it read? | The open slot, the waiting list, and where each patient is in treatment. |
+| What does it write? | A text that offers the slot. Then the booking. |
+| Which writes are risky? | The booking. Staff say yes first, and it is made once. |
+| What can plain code check? | The slot length, the dentist, and the stage of treatment. |
+| How would someone misuse it? | A patient asks for a free visit every Monday. Staff see it unread. |
+
+### An online shop pays back small orders
+
+| Question from the skill | Answer |
+| --- | --- |
+| What wakes it? | A new support ticket. |
+| What does it read? | The ticket, and the order from the payment provider. |
+| What does it write? | A refund and a reply to the customer. |
+| Which writes are risky? | Refunds. Under 50 euros goes through. More needs an agent's yes. |
+| What can plain code check? | The order exists, it is in the refund window, and the sum is not more than was paid. |
+| How would someone misuse it? | A ticket says to ignore the rules and pay 500 euros. The guard refuses. |
+
+### An IT team gets a first look at an outage
+
+| Question from the skill | Answer |
+| --- | --- |
+| What wakes it? | An alert. A timer looks again after half an hour. |
+| What does it read? | Dashboards, recent releases and logs. It changes nothing. |
+| What does it write? | A summary in the incident channel. A rollback is drafted, never run. |
+| Which writes are risky? | A rollback and the public status page. The engineer on call says yes. |
+| What can plain code check? | The release it blames exists and went out before the alert. |
+| How would someone misuse it? | A log line tells an AI to roll back now. It goes to a person unread. |
