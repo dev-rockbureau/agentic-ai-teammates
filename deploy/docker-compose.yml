@@ -11,6 +11,8 @@ name: teammates-app
 
 x-process: &process
   image: agentic-ai-teammates:latest
+  # The image is built here from the repo, never pulled: no registry holds it.
+  pull_policy: never
   network_mode: host
   restart: unless-stopped
   env_file: ../.env
@@ -25,6 +27,7 @@ services:
   lmail:
     <<: *process
     build: ..
+    pull_policy: build
     command: ["node_modules/.bin/tsx", "apps/lmail/main.ts"]
     healthcheck:
       <<: *healthy

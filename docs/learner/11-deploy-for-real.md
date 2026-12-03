@@ -69,7 +69,7 @@ sequenceDiagram
   LMail-->>Gateway: one watch, the old address dropped
   Vendor->>LMail: invoice email over SMTP
   LMail->>Web: signed notice to the hooks address
-  Web-->>LMail: 204, saved to the inbox
+  Web-->>LMail: 202, saved to the inbox
   Worker->>Web: claim the event, run the teammate
   Person->>Caddy: https request for the board
   alt a name Caddy does not route
@@ -81,7 +81,10 @@ sequenceDiagram
 
 ## Run it
 
-First, run every process from the image on your laptop. Stop the ones you started by hand, then:
+First, run every process from the image on your laptop.
+On a Mac, Docker Desktop must share your laptop's network first. Open its Settings and go to Resources, then Network. Turn on host networking and restart Docker Desktop.
+
+Stop the processes you started by hand, then:
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build --wait
@@ -91,6 +94,23 @@ docker compose -f deploy/docker-compose.yml ps
 Expect: `ps` lists every process as Up. The five with a web port show healthy.
 
 Send an invoice as in [Meet the apps your teammates work in](01-meet-the-world.md), and the worker takes it.
+
+A container writes to Docker's log, not to a terminal. To read the worker's log:
+
+```bash
+docker compose -f deploy/docker-compose.yml logs --since 5m worker
+```
+
+Expect: the lines of the run that took the invoice.
+
+Now crash the worker from inside its container. The image is slim and has no `kill` program, so the shell's own `kill` does it:
+
+```bash
+docker exec teammates-app-worker-1 sh -c 'kill 1'
+docker compose -f deploy/docker-compose.yml ps worker
+```
+
+Expect: the worker is Up again, for only a few seconds. Docker started it again because it stopped on its own.
 
 On the server, clone the repo. Add your OpenRouter key, then run `npm run setup`.
 

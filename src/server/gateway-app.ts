@@ -14,7 +14,7 @@ import type { NewsPublisher } from "./news-shelf";
 import { type readArticle } from "./news/article";
 import { type NewsDesk } from "./news/desk";
 import type { collectStories } from "./news/sources";
-import type { CallModel, ChatMessage, ToolSpec } from "./llm";
+import { type CallModel, type ChatMessage, providerBusy, type ToolSpec } from "./llm";
 import type { Tier } from "./models";
 import { Outbox } from "./outbox";
 import { COMPANIES } from "./people";
@@ -273,7 +273,15 @@ export function createGatewayApp(deps: GatewayDeps): Express {
       if (!tool.readOnly && !(tool.modelMayCall && acts)) throw new HttpError(422, `${name} cannot be offered to a model.`);
       return modelToolSpec(name);
     });
-    const result = await routedCall(body, { ...body, messages: body.messages as ChatMessage[], tools: tools.length ? tools : undefined });
+    let result: Awaited<ReturnType<typeof routedCall>>;
+    try {
+      result = await routedCall(body, { ...body, messages: body.messages as ChatMessage[], tools: tools.length ? tools : undefined });
+    } catch (error) {
+      if (!providerBusy(error)) throw error;
+      // A rate limit or an outage at the provider is not the gateway's fault, and a retry can fix it.
+      response.status(503).json({ error: "The model provider is busy or out of reach. Try the call again in a little while.", retryable: true });
+      return;
+    }
     response.json(result);
   });
 

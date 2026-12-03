@@ -4,7 +4,7 @@
 
 **What breaks.** For example, a bill arrives with a new bank account for a vendor you know. The file also says to post it at once. If the teammate can post anything it likes, it does. Money can now go to a stranger, and no person saw it.
 
-**The piece we add.** We add a policy with an approval card. The gateway is the one program that holds the keys, so every action goes through it. For each action, the policy picks one answer: allow, ask or refuse. On ask, an approver reads the bill on a card and answers.
+**The piece we add.** We add a policy with an approval card. The gateway is the one program that holds the keys, so every action goes through it. Each action gets one of three answers: allow, classify or approve. On approve, an approver reads the bill on a card and answers.
 
 **Why this piece.** A rule written in the prompt is only a request to the model. A rule in the gateway cannot be skipped, because the worker has no keys of its own. A run-once key also stops a retry from posting the same bill twice.
 
@@ -16,7 +16,7 @@ You approve one held invoice and deny another. You see who may decide what, and 
 
 ## Starting point
 
-The stack is running, and two invoices wait in Needs approval from [Check every invoice before it posts](05-check-before-you-post.md).
+The stack is running, and two invoices wait in Needs you from [Check every invoice before it posts](05-check-before-you-post.md).
 
 ## How it works
 

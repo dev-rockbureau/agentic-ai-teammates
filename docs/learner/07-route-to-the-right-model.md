@@ -32,10 +32,11 @@ The UI never names the model, only the tier.
 `route` in `src/server/router.ts` is a plain function. It takes the task and the risk. It also takes the dollars left today and how earlier tries went:
 
 - Start on the quick check: `classify` and `extract`.
-- Start on the quick check too: `summarize` and `answer`.
+- Also start on the quick check: `summarize` and `answer`.
 - Go to the deeper look: `screen` and `investigate`.
-- Also the deeper look: `brief` and `select`.
-- Also the deeper look: `tidy` and `act`. Screening moved there after the quick check missed the injection invoice 4 times in 10. An injection invoice is one that tries to give the model new orders.
+- Also go to the deeper look: `brief` and `select`.
+- Also go to the deeper look: `tidy` and `act`.
+- `screen` moved to the deeper look after the quick check missed the injection invoice 4 times in 10. An injection invoice is one that tries to give the model new orders.
 - `act` is a chat that may set a follow-up or take on a bill in a person's name. On the quick check it once set a follow-up for the wrong day. The next time, it set none.
 - A schema failure steps up to the deeper look. So does an error on the quick check. A schema failure means the answer does not match the shape the code expects. Low confidence steps up only when the risk is high.
 - A failure on the deeper look goes to a person.

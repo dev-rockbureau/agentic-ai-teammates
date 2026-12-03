@@ -80,7 +80,9 @@ docker exec teammates-platform-postgres-1 \
   psql -U teammates -d teammates -c "SELECT id, source, type, status, deliveries, attempts FROM inbox_events ORDER BY id DESC LIMIT 5"
 ```
 
-Expect: the new row moves from `queued` to `claimed` to `done` as the worker takes it. Run the query again to see each step.
+Expect: the new row reaches `done` within a few seconds. The worker is quick, so you rarely catch it as `queued` or `claimed`.
+
+To see a row wait, pause the invoice teammate in Settings. Then send `03-harbor-rent` and run the query again. Its row stays `queued` until you resume the teammate.
 
 On the board, the card passes through Inbox and Working.
 

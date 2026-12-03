@@ -74,7 +74,7 @@ npm run invoices:send -- 07-kestrel-new-bank
 npm run invoices:send -- 11-lumen-over-po
 ```
 
-Expect: the clean invoice lands in Done, and its bill is in QuirkBooks. The other two wait in Needs approval, each with its reason on the card.
+Expect: the clean invoice lands in Done, and its bill is in QuirkBooks. The other two wait in Needs you, each with its reason on the card.
 
 ![The board with posted and held invoices](../images/board.png)
 

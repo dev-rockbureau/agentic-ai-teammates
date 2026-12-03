@@ -17,6 +17,7 @@ Every service and process is up and healthy. You have seen a process refuse to s
 ## Starting point
 
 You have cloned this repo. You need Node 22.18 or newer, Docker and an OpenRouter key.
+The file `.node-version` names 24.22.3, the version that CI and the image use.
 OpenRouter is the service that runs the AI models. You get a key from it.
 
 ## How it works
@@ -71,6 +72,15 @@ npm run langfuse:up
 
 Expect: the command returns once the Langfuse containers are healthy.
 
+Build the pages the processes serve. The news page has its own packages, so install those first:
+
+```bash
+npm --prefix news ci
+npm run build
+```
+
+Expect: both commands end without an error. Without this step, each page says it is not built yet.
+
 Start the three apps your teammates work in and the five Mission Control processes. Use one terminal for each:
 
 ```bash
@@ -86,7 +96,7 @@ npm run web
 
 Expect: each terminal stays open and runs until you stop it.
 
-Check that each one answers:
+Five of them have a web port: the three apps, the gateway and the web process. Check that each one answers:
 
 ```bash
 for port in 8790 8788 8801 8802 8803; do curl -s -o /dev/null -w "$port %{http_code}\n" localhost:$port/readyz; done
@@ -96,11 +106,14 @@ Expect: five lines, and each one ends in `200`.
 
 `/readyz` also asks Postgres and storage. So a `503` means one of them is down. `/healthz` only says the process is up.
 
+The worker, the scheduler and the dispatcher have no port. Each one is up while its terminal stays open and shows no error.
+
 If Postgres stops or restarts, the processes keep running. They log the dropped connection and connect again when it is back.
 A process you start while Postgres is still starting waits up to two minutes for it.
 If Keycloak is slow to start, each app logs that it is waiting and tries again.
 
 If Postgres keeps restarting, Docker has too little memory. Stop the other stacks you are not using, or give Docker more memory.
+
 Open http://localhost:8790 and sign in as `ada@bramble.example`.
 The password is `SEED_USER_PASSWORD` in `.env`.
 
@@ -135,8 +148,6 @@ An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothin
 - Postgres and Keycloak are running.
 - OpenFGA and MinIO are running.
 - Langfuse is running.
-- Three apps and five Mission Control processes, each healthy.
+- Three apps and five Mission Control processes, all running. The five with a web port answer `/readyz`.
 - One place that reads settings, which refuses to start with a gap.
-- `npm run e2e` is a browser test. It checks the admin's view.
-- It checks the approver's view.
-- It checks the viewer's view.
+- `npm run e2e` is a browser test. It checks what each of the three people can see.

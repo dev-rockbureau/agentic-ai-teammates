@@ -68,6 +68,8 @@ Expect: the command ends without an error.
 
 Open LMail at http://localhost:8801 and pick the company's accounts payable mailbox (`ap@bramble.example`). This is the mailbox where vendors' bills arrive. The invoice is there with its PDF.
 
+The mailbox has no password of its own. Sign in as `ada@bramble.example` with `SEED_USER_PASSWORD` from `.env`. Each person can open the shared mailbox.
+
 ![LMail with an invoice and its PDF](../images/lmail.png)
 
 Open LDrive at http://localhost:8802. Its Invoices folder holds the cases sent as files.
@@ -81,14 +83,22 @@ Open QuirkBooks at http://localhost:8803. The Bills tab shows every bill and who
 ## Break it
 
 Two workers can retry the same post at the same moment. A worker is a process that runs the teammates' jobs.
-Without the lock, both see no earlier answer. Then both insert a bill.
+Without the lock, both see no earlier answer. So both try to insert the bill.
+
+The books still keep one bill, because a vendor's invoice number may appear only once. But the second post fails with a database error. The worker never gets the first answer back.
 
 1. Open `apps/quirkbooks/store.ts` and find `postBill`.
-2. Delete the line with `pg_advisory_xact_lock`. That line takes the lock.
+2. Delete the line with `pg_advisory_xact_lock` in `postBill`. Making it a comment works too. That line takes the lock. Leave the same line in `payBill` alone.
 3. Run `npx tsx --test apps/quirkbooks/store.test.ts`. This test in `apps/quirkbooks/store.test.ts` fails:
 
    ```text
    "two posts with the same key at once still make one bill"
+   ```
+
+   Its error names the rule that refused the second insert:
+
+   ```text
+   duplicate key value violates unique constraint bills_vendor_id_invoice_number_key
    ```
 
 4. Put the line back. It passes again.

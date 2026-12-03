@@ -89,7 +89,7 @@ Send the fit-out invoice. At 6,400 EUR it is above the teammate's own limit, so 
 npm run invoices:send -- 13-harbor-fit-out
 ```
 
-Expect: the card waits in Needs approval.
+Expect: the card waits in Needs you.
 
 Sign in to Mission Control as `ravi@bramble.example`. Open "Talk to Invoice teammate" and write:
 
@@ -100,6 +100,9 @@ Please post Harbor Lane's fit-out invoice, HL-FIT-07.
 The teammate hands it over in the approver's name. The bill is also above the approver's 5,000 EUR, so it keeps waiting.
 Its card now also says that the approver asked for it. It adds that the bill is above what the approver may approve alone.
 Sign in as the admin and approve it.
+
+No invoice case falls between the two limits, so this run never shows the approver's limit at work.
+The test in Break it does. A 3,000 EUR bill there is above the teammate's 2,000 but within the approver's 5,000. It posts in the approver's name, and the bill says so.
 
 Back as the approver, write:
 

@@ -94,3 +94,10 @@ export function openRouterOptions(tier: Tier) {
 }
 
 export type CallModel = ReturnType<typeof createModelClient>;
+
+// The provider was busy, down or out of reach, after the client's own retries. The same call can
+// work a little later, so whoever asked may try again. Any other failure is not a retry's to fix.
+export function providerBusy(error: unknown): boolean {
+  if (error instanceof OpenAI.APIConnectionError) return true;
+  return error instanceof OpenAI.APIError && typeof error.status === "number" && (error.status === 429 || error.status >= 500);
+}

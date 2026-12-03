@@ -9,7 +9,8 @@ import { handleErrors, HttpError } from "../../apps/shared/server";
 import { Approvals } from "./approvals";
 import type { DueBill } from "./payments";
 import { createGatewayApp, type GatewayDeps } from "./gateway-app";
-import { GatewayClient } from "./gateway-client";
+import { GatewayClient, GatewayError } from "./gateway-client";
+import OpenAI from "openai";
 import type { CallModel } from "./llm";
 import { MEMBER_FRESH_DAYS, recordMember } from "./members";
 import type { Memory } from "./memory";
@@ -414,6 +415,18 @@ test("a model call made by the gateway joins the trace of the run that asked for
   });
   modelCall = async () => unreachable("a model");
   assert.equal(traceIdAtModel, traceIdOfRun);
+});
+
+test("a rate limit at the model provider comes back as a retry, not as the gateway's own failure", async () => {
+  // A new OpenRouter account allows few calls a minute. The gateway once answered such a 429 with a 500.
+  modelCall = async () => {
+    throw new OpenAI.RateLimitError(429, { message: "Rate limit exceeded" }, "Rate limit exceeded", new Headers());
+  };
+  const runId = await startRun("invoices");
+  const client = new GatewayClient(base, WORKER);
+  const asked = client.model({ runId, company: "bramble", teammate: "invoices" }, { task: "screen", risk: "low", prior: [], messages: [{ role: "user", content: "Hello" }], maxTokens: 64 });
+  await assert.rejects(asked, (error) => error instanceof GatewayError && error.status === 503 && error.retryable && /busy/.test(error.message));
+  modelCall = async () => unreachable("a model");
 });
 
 test("every teammate is refused every tool its definition does not list, and the refusal is a step", async () => {

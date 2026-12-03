@@ -50,8 +50,13 @@ test("posting again with the same key gives the first answer and no second bill"
 });
 
 test("two posts with the same key at once still make one bill", async () => {
-  const results = await Promise.all([1, 2, 3].map(() => books.postBill(harborBill("HL-TEST-2"), "mission-control", "bill:race")));
-  assert.deepEqual(results.map((result) => result.status), [201, 201, 201]);
+  // Open the connections first. Otherwise the first post finishes while the others still connect,
+  // and they never overlap. Overlapping posts are the case the lock is for.
+  const AT_ONCE = 8;
+  const clients = await Promise.all(Array.from({ length: AT_ONCE }, () => pool.connect()));
+  for (const client of clients) client.release();
+  const results = await Promise.all(clients.map(() => books.postBill(harborBill("HL-TEST-2"), "mission-control", "bill:race")));
+  assert.deepEqual(results.map((result) => result.status), clients.map(() => 201));
   assert.equal(await billsNumbered("HL-TEST-2"), 1);
 });
 
