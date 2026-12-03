@@ -98,3 +98,27 @@ Expect: all three pass. The eval prints how many contracts it read right. Wrong 
    ```
 
 4. Put it back. It passes.
+
+## Open questions
+
+Building this teammate raised five questions about how a teammate should be put together.
+
+### 1. How far should the gateway trust what the model reads?
+
+The gateway keeps a term only when its quote is in the file. The quote must also name the same date or notice. Plain code can check that. But `noticePeriods` in `src/server/contracts.ts` counts a month as 30 days and four weeks as 28. When a term needs judgment, should the gateway ask a person or trust the model?
+
+### 2. When one event wakes two teammates, who owns it?
+
+A new file in the drive now starts both the invoices teammate and this one. That is why `src/server/google-hooks.test.ts` changed. Each teammate picks its folder in its own `work.ts`. Should that choice live in the dispatcher instead, so no file is read twice or missed?
+
+### 3. Is a daily watch the right trigger for a deadline?
+
+A contract is warned about when it is first read, and again by the renewal watch at eight. The outbox key `contract:<file>:<notice_by>` sends the mail once. If the scheduler is down on the last useful day, the deadline passes quietly. Should each contract set its own timer instead, and a follow-up when nobody acts?
+
+### 4. Where should a teammate's knowledge live?
+
+The terms went into a `contracts` table, not into memory. Chat reads them through `contracts.due`. When is something a note the teammate learned, and when is it a record the business owns? A changed contract arrives as a new file, so the old terms stay on record. Who retires them?
+
+### 5. When does a write need a person, not a check?
+
+`contracts.record` and `contracts.warn` run without anyone approving them. Wrong terms are the real risk, and the quote check guards against them. The payments teammate asks a person instead. What decides between a check in code and a person's approval? Should the answer change once the eval shows a good record?
