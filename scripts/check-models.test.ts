@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MODELS } from "../src/server/models";
-import { modelProblems } from "./check-models";
+import { modelProblems, priceWarnings } from "./check-models";
 
 const perToken = (perMillion: number) => String(perMillion / 1_000_000);
 const live = (id: string, parameters: string[], prompt = perToken(MODELS.fast.inputPerMillion), completion = perToken(MODELS.fast.outputPerMillion)) => ({
@@ -24,7 +24,12 @@ test("a model without structured outputs fails", () => {
   assert.match(problems.join("\n"), /no longer supports structured_outputs/);
 });
 
-test("a price change fails", () => {
-  const problems = modelProblems("fast", MODELS.fast, [live(MODELS.fast.id, ALL, "0.0000001")]);
-  assert.match(problems.join("\n"), /input price/);
+test("a price change warns but does not fail", () => {
+  const changed = [live(MODELS.fast.id, ALL, "0.0000001")];
+  assert.deepEqual(modelProblems("fast", MODELS.fast, changed), []);
+  assert.match(priceWarnings("fast", MODELS.fast, changed).join("\n"), /input price/);
+});
+
+test("the written price gives no warning", () => {
+  assert.deepEqual(priceWarnings("fast", MODELS.fast, [live(MODELS.fast.id, ALL)]), []);
 });
