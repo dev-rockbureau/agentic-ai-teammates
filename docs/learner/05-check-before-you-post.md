@@ -43,7 +43,7 @@ A purchase order (PO) is the order a company sent to the vendor before the vendo
 - `over_limit`: the total is above what may post without a person.
 
 If there are no reasons, the graph goes straight to `post`.
-The gateway runs the checks again just before it posts. So a confused run still cannot post a bad bill.
+The gateway runs the checks again right before it posts. So a confused run still cannot post a bad bill.
 
 ```mermaid
 sequenceDiagram

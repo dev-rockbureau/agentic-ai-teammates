@@ -63,7 +63,7 @@ const SIMPLER_WORDS: Record<string, string> = {
   basically: "nothing; cut it",
   simply: "nothing; cut it",
   obviously: "nothing; cut it",
-  "just ": "nothing; cut it",
+  just: "nothing; cut it",
 };
 
 type Problem = { file: string; message: string };
