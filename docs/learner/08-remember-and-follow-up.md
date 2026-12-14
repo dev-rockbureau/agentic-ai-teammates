@@ -6,7 +6,7 @@
 
 **The piece we add.** A scheduler and a notes file. The scheduler is a clock that writes each due timer into the inbox once. The notes record what people decided about each vendor.
 
-**Why this piece.** A timer is just one more event, so the same worker handles it. The next doubtful bill reads the vendor's note before it asks a person.
+**Why this piece.** A timer is one more event, so the same worker handles it. The next doubtful bill reads the vendor's note before it asks a person.
 
 **What it costs.** A note keeps only its newest lines. A scheduler that was down runs each missed job only once.
 
